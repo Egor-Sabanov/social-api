@@ -1,0 +1,78 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Social API: админка</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{background:#181818;color:#fff;font:15px Manrope,sans-serif;padding:24px;max-width:960px;margin:auto;padding-bottom:90px}
+h1{font-size:44px;letter-spacing:-.03em;margin:8px 0 24px}button,input{font:inherit;border:0;border-radius:99px;padding:12px 22px}
+button{background:#262626;color:#fff;cursor:pointer}button.on{background:#fff;color:#181818}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tile{background:#fff;color:#181818;border-radius:24px;padding:20px}.tile b{display:block;font-size:52px;line-height:1.1}
+.panel{background:#222;border-radius:24px;padding:8px 20px;margin-top:10px}.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #333;overflow-wrap:anywhere}
+.row:last-child{border:0}.row small{display:block;color:#999}.row i{display:block;height:6px;background:#fff;border-radius:9px;margin-top:8px}.grow{flex:1}.del{color:#ff7a7a}
+form{display:grid;gap:10px;max-width:340px;margin:12vh auto}input{background:#fff}p{color:#ff7a7a}
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{background:#181818}select,textarea{resize:none;font:inherit;border:0;border-radius:16px;padding:12px;background:#fff;color:#181818;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 0}.box{display:grid;gap:10px}input{color:#181818}</style>
+<style>
+button{transition:transform .2s,box-shadow .2s,background-color .2s}button:hover{transform:translateY(-2px);box-shadow:0 8px 24px #ffffff26}button:active{transform:scale(.96)}
+h1{background:linear-gradient(100deg,#fff 35%,#777 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes grow{from{width:0}}
+.tile{position:relative;overflow:hidden;animation:up .5s backwards;transition:transform .25s,box-shadow .25s}.tile:nth-child(2){animation-delay:.07s}.tile:nth-child(3){animation-delay:.14s}.tile:nth-child(4){animation-delay:.21s}
+.tile:hover{transform:translateY(-6px);box-shadow:0 16px 40px #ffffff30}
+.tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(180px at var(--x,50%) var(--y,50%),#9bb8ff66,#e2b8ff33 45%,transparent 70%);opacity:0;transition:opacity .3s}.tile:hover::after{opacity:1}
+.panel,.box{animation:up .5s .1s backwards}.row{transition:padding .2s,background-color .2s;border-radius:12px}.row:hover{background:#2c2c2c;padding-left:12px;padding-right:12px}
+.row i{animation:grow .9s ease-out;background:linear-gradient(90deg,#fff,#8d8d8d,#fff) 0 0/200% 100%}
+.del:hover{background:#ff7a7a;color:#181818}select,textarea,input{transition:box-shadow .2s}select:hover,textarea:hover,input:hover{box-shadow:0 0 0 3px #ffffff40}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#lights{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;z-index:6}
+#lights s{width:8px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 12px 2px currentColor;animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.25}}
+#ny{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7;border:1px solid #555}
+#snow,#lights{transition:opacity .8s ease}.off #snow,.off #lights{opacity:0}
+.row.gone{opacity:0;transform:translateX(40px);transition:opacity .35s ease,transform .35s ease}
+html{scroll-behavior:smooth}::view-transition-old(root){animation:.25s ease both fade reverse}::view-transition-new(root){animation:.45s cubic-bezier(.22,1,.36,1) both fade}@keyframes fade{from{opacity:0}}
+.flow{width:100%;margin-bottom:14px;overflow:visible;animation:up .7s backwards}.flow path{fill:none;stroke:#444;stroke-width:1.5}.node{fill:#fff}.flow text{font:700 12px Manrope,sans-serif;text-anchor:middle;fill:#181818}.ring{fill:none;stroke:#9bb8ff;transform-origin:300px 60px;animation:ring 2s ease-out infinite}@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(1.9)}}
+button,.tile,.row,input,select,textarea{transition-duration:.45s!important;transition-timing-function:cubic-bezier(.22,1,.36,1)!important}h1{animation:shine 6s linear infinite,up .6s cubic-bezier(.22,1,.36,1)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side at 25% 30%,#4a6cff2e,transparent),radial-gradient(closest-side at 75% 70%,#a45cff26,transparent);animation:drift 14s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(12%,-8%) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.dot{display:none}*,*::after{animation:none!important;transition:none!important}}
+</style><body><main id="app"></main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab='stats';
+async function api(url,method='GET',body){
+  const r=await fetch('../'+url,{method,headers:{Authorization:'Bearer '+sessionStorage.t,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  const d=await r.json(); if(!r.ok){if(url!='auth/login'&&(r.status==401||r.status==403))login(d.error);throw Error(d.error)} return d}
+let apiToken='';
+function login(msg=''){delete sessionStorage.t;
+  $('#app').innerHTML=`<form><h1>Вход в админку</h1><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Пароль" required><button class="on">Войти</button><p>${esc(msg)}</p></form>`;
+  $('form').onsubmit=async e=>{e.preventDefault();try{sessionStorage.t=(await api('auth/login','POST',Object.fromEntries(new FormData($('form'))))).token;show()}catch(x){$('p').textContent=x.message}}}
+const row=(title,sub,url)=>`<div class="row"><div class="grow">${esc(title)}<small>${esc(sub)}</small></div><button class="del" data-url="${url}">Удалить</button></div>`;
+async function show(){try{
+  const names={stats:'Статистика',users:'Пользователи',posts:'Посты',test:'Проверка API'};let html;
+  const d=tab=='test'?null:await api(tab=='posts'?'posts':'admin/'+tab);
+  if(tab=='test'){const q=[['POST auth/register',{name:'Егор',email:'egor@demo.ru',password:'password123'}],['POST auth/login',{email:'egor@demo.ru',password:'password123'}],['GET profile'],['PUT profile',{name:'Егор',bio:'Студент'}],['POST posts',{body:'Новый пост'}],['GET posts'],['GET admin/stats']];
+    html=`<div class="box"><select id="ep">${q.map(([n,b])=>`<option data-body='${b?JSON.stringify(b):''}'>${n}</option>`).join('')}</select><textarea id="body" rows="3" readonly aria-label="Тело запроса, только для чтения"></textarea><nav><button class="on" data-send="1">Отправить</button><button data-send="70">Отправить 70 раз</button></nav></div><pre id="out">Сначала зарегистрируйтесь или войдите, токен подставится сам.</pre>`}
+  else if(tab=='stats'){const max=Math.max(1,...d.endpoints.map(e=>+e.total));
+    html=`<svg class="flow" viewBox="0 0 600 120" role="img" aria-label="Запросы идут от телефона к API и в MySQL"><path d="M70 60C150 0 220 0 300 60S450 120 530 60M70 60C150 120 220 120 300 60S450 0 530 60"/>${[0,1,2,3,4,5].map(i=>`<circle class="dot" r="4" fill="${['#7cc4ff','#c9a8ff','#6ee7a8'][i%3]}"><animateMotion dur="4s" begin="-${i*.66}s" repeatCount="indefinite" path="${i%2?'M70 60C150 0 220 0 300 60S450 120 530 60':'M70 60C150 120 220 120 300 60S450 0 530 60'}"/></circle>`).join('')}<circle class="ring" cx="300" cy="60" r="30"/>${[[70,'Телефон'],[300,'API'],[530,'MySQL']].map(([x,n])=>`<circle cx="${x}" cy="60" r="30" class="node"/><text x="${x}" y="64">${n}</text>`).join('')}</svg><div class="tiles">${[['requests','запросов'],['limited','отказов 429'],['users','пользователей'],['posts','постов']].map(([k,l])=>`<div class="tile"><b>${+d[k]}</b>${l}</div>`).join('')}</div><div class="panel">${d.endpoints.map(e=>`<div class="row"><div class="grow">${esc(e.method+' '+e.route)}<i style="width:${e.total/max*100}%"></i></div>${+e.total}</div>`).join('')}</div>`}
+  else html=`<div class="panel">${d.map(x=>tab=='users'?row(x.name,x.email+', '+x.role,'admin/users/'+x.id):row(x.body,x.author+', '+x.created_at,'posts/'+x.id)).join('')||'<div class="row">Пока пусто</div>'}</div>`;
+  $('#app').innerHTML=`<nav>${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${v}</button>`).join('')}<button data-out>Выйти</button></nav><h1>${names[tab]}</h1>${html}`;
+  if(tab=='test'){const f=()=>$('#body').value=$('#ep').selectedOptions[0].dataset.body;$('#ep').onchange=f;f()}
+}catch(e){if(sessionStorage.t)$('#app').textContent=e.message}}
+$('#app').onclick=async e=>{const b=e.target.dataset;
+  if(b.send){const[m,u]=$('#ep').value.split(' ');let body=$('#body').value,r,d;
+    for(let i=0;i<+b.send;i++){r=await fetch('../'+u,{method:m,headers:{Authorization:'Bearer '+apiToken,'Content-Type':'application/json'},body:m=='GET'?undefined:body});d=await r.json()}
+    if(d.token)apiToken=d.token;$('#out').textContent=r.status+'\n'+JSON.stringify(d,null,2)}
+  if(b.tab&&b.tab!=tab){tab=b.tab;document.startViewTransition?document.startViewTransition(show):show()} if('out' in b)login();
+  if(b.url){if(!b.sure){b.sure=1;e.target.textContent='Точно удалить?';return}try{const row=e.target.closest('.row');row.classList.add('gone');await new Promise(r=>setTimeout(r,350));await api(b.url,'DELETE')}catch(x){e.target.textContent=x.message;return}show()}};
+sessionStorage.t?show():login();
+</script><canvas id="snow"></canvas><div id="lights"></div><button id="ny"></button><script>
+(()=>{const c=document.getElementById('snow'),g=c.getContext('2d'),b=document.getElementById('ny'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.getElementById('lights').innerHTML=Array.from({length:18},(_,i)=>`<s style="color:${['#ff6b6b','#ffd166','#6ee7a8','#7cc4ff'][i%4]};animation-delay:${i%4*.45}s"></s>`).join('');
+const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,p:Math.random()*6}));
+let on=!still;try{on=(localStorage.ny??(on?'1':'0'))==='1'}catch(e){}
+function set(){document.body.classList.toggle('off',!on);b.textContent=on?'❄ Выключить праздник':'❄ Включить праздник';b.setAttribute('aria-pressed',on)}
+b.onclick=()=>{on=!on;try{localStorage.ny=on?'1':'0'}catch(e){}set()};set();
+function draw(t){if(on){if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}g.clearRect(0,0,c.width,c.height);g.fillStyle='#ffffffb0';
+for(const f of flakes){if(!still)f.y=(f.y+f.r*.0002)%1;g.beginPath();g.arc(f.x*c.width+Math.sin(t/2800+f.p)*14,f.y*c.height,f.r,0,7);g.fill()}}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+document.addEventListener('pointermove',e=>{const el=e.target.closest('.tile');if(el){const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px')}})})();
+</script>
+<script>
+new MutationObserver(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.tile b:not([data-c])').forEach(el=>{el.dataset.c=1;const n=+el.textContent,s=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-s)/900));el.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)})(s)})}).observe(document.getElementById('app'),{childList:true,subtree:true});
+</script>
+</html>

@@ -1,0 +1,514 @@
+{
+ "info": {
+  "name": "Social API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost/api/public"
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "post",
+   "value": ""
+  },
+  {
+   "key": "email",
+   "value": ""
+  },
+  {
+   "key": "uid",
+   "value": ""
+  },
+  {
+   "key": "adminEmail",
+   "value": "admin@mail.ru"
+  },
+  {
+   "key": "adminPassword",
+   "value": "password123"
+  }
+ ],
+ "item": [
+  {
+   "name": "POST /auth/register",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/register",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{email}}\", \"password\": \"password123\", \"name\": \"Test\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201',()=>pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('token',pm.response.json().token);"
+      ]
+     }
+    },
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('email','t'+Date.now()+'@mail.ru');"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST /auth/login (пользователь)",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/login",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{email}}\", \"password\": \"password123\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('token',pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /profile",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/profile",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "PUT /profile",
+   "request": {
+    "method": "PUT",
+    "url": "{{base}}/profile",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Новое имя\", \"bio\": \"О себе\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST /posts",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/posts",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"body\": \"Первый пост\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201',()=>pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('post',pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /posts",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/posts",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /posts/{{post}}",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/posts/{{post}}",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "PUT /posts/{{post}}",
+   "request": {
+    "method": "PUT",
+    "url": "{{base}}/posts/{{post}}",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"body\": \"Изменён\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE /posts/{{post}}",
+   "request": {
+    "method": "DELETE",
+    "url": "{{base}}/posts/{{post}}",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /admin/stats",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/admin/stats",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403',()=>pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE /profile",
+   "request": {
+    "method": "DELETE",
+    "url": "{{base}}/profile",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /profile",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/profile",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 401',()=>pm.response.to.have.status(401));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST /auth/register",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/register",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{email}}\", \"password\": \"password123\", \"name\": \"Test\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201',()=>pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('token',pm.response.json().token);"
+      ]
+     }
+    },
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('email','t'+Date.now()+'@mail.ru');"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST /auth/login (админ)",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/login",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('token',pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /admin/stats (админ)",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/admin/stats",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GET /admin/users",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/admin/users",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('uid',pm.response.json()[0].id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "DELETE /admin/users/{id}",
+   "request": {
+    "method": "DELETE",
+    "url": "{{base}}/admin/users/{{uid}}",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
